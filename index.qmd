@@ -129,31 +129,46 @@ It corresponds to <`r as.character(id)`>.
 ```{r plot, include=FALSE}
 results_plot <- results_processed |>
   tidytable::ungroup() |>
-  tidytable::arrange(n) |>
-  tidytable::mutate(cum_sum = cumsum(n)) |>
+  tidytable::arrange(-n) |>
   tidytable::mutate(
-    Epithets = n / max(n),
-    Taxa = cum_sum / max(cum_sum)
+    share_epithets = seq_along(n) / length(n),
+    share_taxa = cumsum(n) / sum(n)
   ) |>
-  dplyr::distinct(Epithets, .keep_all = TRUE)
+  # Within a run of epithets with equal counts the curve is a straight line,
+  # so keeping the last epithet of each run and joining points with lines
+  # draws the same curve with far fewer points.
+  tidytable::filter(n != c(n[-1L], -1L)) |>
+  tidytable::select(share_epithets, share_taxa)
+
+results_plot <- rbind(
+  data.frame(share_epithets = 0, share_taxa = 0),
+  as.data.frame(results_plot)
+)
 ```
 
-A cumulative frequency curve is presented in @fig-cumul:
+A cumulative frequency curve is presented in @fig-cumul.
+Epithets are ranked from most to least used; for each share of epithets, the curve gives the share of all taxon names that use one of them.
 
 ```{R cumul, echo=FALSE}
 #| dev: svglite
 #| label: fig-cumul
-#| fig-cap: "Cumulative Frequency Curve"
+#| fig-cap: "Cumulative Frequency Curve: cumulative share of taxon names (y) covered by the most used specific epithets, as a share of all distinct epithets (x)"
 #| warning: false
 ggplot2::ggplot(
   results_plot,
   ggplot2::aes(
-    x = Epithets,
-    y = Taxa
+    x = share_epithets,
+    y = share_taxa
   )
 ) +
   ggplot2::theme_bw() +
-  ggplot2::stat_ecdf(geom = "step")
+  ggplot2::geom_line() +
+  ggplot2::scale_x_continuous(labels = scales::label_percent()) +
+  ggplot2::scale_y_continuous(labels = scales::label_percent()) +
+  ggplot2::labs(
+    x = "Share of specific epithets (ranked by use)",
+    y = "Cumulative share of taxon names"
+  )
 ```
 
 {{< pagebreak >}}
