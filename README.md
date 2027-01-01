@@ -8,7 +8,7 @@ Results are available on Zenodo (https://doi.org/10.5281/zenodo.6873162).
 ## Render
 
 `index.html` is the rendered note, tracked with its `index_files/`. To rebuild it, install
-[Quarto](https://quarto.org/) and R with ggplot2, jsonlite, knitr, rmarkdown, scales, stringr and tidytable, then run:
+[Quarto](https://quarto.org/) and R with ggplot2, jsonlite, knitr, rmarkdown, scales, stringr, svglite and tidytable, then run:
 
 ```bash
 quarto render index.qmd
